@@ -10,6 +10,24 @@ It's not fast. On a Radeon Pro Vega 48 you'll get ~11 embeds/sec with `nomic-emb
 
 **But your CPU isn't always idle.** When it's busy — running other workloads, compiling, processing data — offloading embeddings to the AMD GPU means they don't compete for CPU. It's free parallel compute on hardware that's otherwise doing nothing.
 
+## The Point, Visualized
+
+![CPU under load, GPU idle](benchmark_cpu_under_load.png)
+
+All 16 CPU threads pegged (green). GPU sitting idle on the left. That GPU could be running your embeddings instead of doing nothing.
+
+### Benchmark: CPU Under Load vs MPS
+
+Tested with `nomic-embed-text-v2-moe` (768d) while the CPU was running a heavy data processing job:
+
+| Batch Size | MPS (AMD Vega 48) | CPU (Intel i9, under load) |
+|-----------|-------------------|---------------------------|
+| 100 texts | 12.05s (8.3/sec) | 1.75s (57.0/sec) |
+| 500 texts | 21.50s (23.3/sec) | 8.11s (61.6/sec) |
+| 1000 texts | 25.42s (39.3/sec) | 16.60s (60.2/sec) |
+
+CPU is faster in raw throughput — but it's also fighting your other workloads for cycles. MPS runs independently on the GPU. At 1000 texts, MPS hits **39.3 embeds/sec** without touching the CPU.
+
 ## Tested On
 
 | Machine | GPU | VRAM | macOS | PyTorch | Works |
